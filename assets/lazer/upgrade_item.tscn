@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://cd0xe4ych77fw"]
+
+[ext_resource type="Texture2D" uid="uid://cwc8n6yk215bw" path="res://assets/lazer/Lasers_10.png" id="1_f1wam"]
+
+[sub_resource type="GDScript" id="GDScript_f1wam"]
+resource_name = "EnemyBullet.gd"
+script/source = "extends Area2D
+
+const SPEED: float = 300.0   # moves downward toward player
+
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
+
+func _process(delta: float) -> void:
+	global_position.y += SPEED * delta
+
+	# Delete if it flies past the bottom of the screen
+	if global_position.y > get_viewport_rect().size.y + 50.0:
+		queue_free()
+
+func _on_body_entered(body: Node2D) -> void:
+	if body.is_in_group(\"player\") and body.has_method(\"take_damage\"):
+		body.take_damage(1)
+		queue_free()
+
+func _on_area_entered(area: Area2D) -> void:
+	if area.is_in_group(\"player\") and area.has_method(\"take_damage\"):
+		area.take_damage(1)
+		queue_free()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_upq5i"]
+size = Vector2(16, 24)
+
+[node name="enemy bullet" type="Area2D" unique_id=278586342]
+script = SubResource("GDScript_f1wam")
+
+[node name="Lasers10" type="Sprite2D" parent="." unique_id=274285486]
+position = Vector2(4.7683716e-07, 0)
+rotation = 1.5707964
+scale = Vector2(0.17677101, 0.18436342)
+texture = ExtResource("1_f1wam")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1993161543]
+shape = SubResource("RectangleShape2D_upq5i")
